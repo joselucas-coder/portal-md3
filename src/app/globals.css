@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  /* Superfícies */
+  --background: #fafafa;
+  --surface: #ffffff;
+  --surface-dark: #09090b;
+
+  /* Textos */
+  --foreground: #09090b;
+  --text-secondary: #52525b;
+  --text-tags: #000000;
+  --muted: #71717a;
+  --text-inverse: #fafafa;
+
+  /* Linhas e Divisórias */
+  --line-strong: #18181b;
+  --line-medium: #d4d4d8;
+  --line-subtle: #e4e4e7;
+  --line-dark: #27272a;
+
+  /* Marca (MD3) */
+  --brand: #9d00ff;
+  --brand-hover: #7e00cc;
+}
+
+@theme inline {
+  /* Cores */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-dark: var(--surface-dark);
+
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--muted);
+  --color-inverse: var(--text-inverse);
+
+  --color-line-strong: var(--line-strong);
+  --color-line-medium: var(--line-medium);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-dark: var(--line-dark);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+
+  /* Tipografia */
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-serif: var(--font-fraunces);
+  --font-mono: var(--font-roboto-mono);
+}
+
+body {
+  background-color: var(--background);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
