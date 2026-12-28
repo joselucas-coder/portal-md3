@@ -1,49 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatPostMeta, type PostWithAuthor } from "@/db/queries";
 
-const cortes = [
-  {
-    slug: "ninjakiwi-recusou-propostas-cblol",
-    titulo: "NinjaKiwi explica por que recusou todas as propostas do CBLOL",
-    meta: "Corte • EP. #226 • 19min",
-    imagem: "/images/ninjakiwi.png",
-  },
-  {
-    slug: "cariok-2026-pain-gaming",
-    titulo: "Cariok fala sobre o 2026 da PaiN Gaming",
-    meta: "Corte • EP. #225 • 9min",
-    imagem: "/images/cariok.png",
-  },
-];
+type HeroSectionProps = {
+  destaque: PostWithAuthor;
+  cortes: PostWithAuthor[];
+  giroNoticias: PostWithAuthor[];
+};
 
-const giroNoticias = [
-  {
-    slug: "riot-teaser-new-dawn",
-    titulo: "Riot revela teaser da nova temporada: 'New Dawn'",
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-  {
-    slug: "lol-patch-26-25-notes",
-    titulo: "League of Legends Patch 26.25 Notes",
-    meta: "NOTÍCIA • HÁ 4H",
-    imagem: "/images/sona.png",
-  },
-  {
-    slug: "melhores-campeoes-subir-elo-2026",
-    titulo: "Melhores campeões para subir de elo em 2026",
-    meta: "NOTÍCIA • HÁ 7H",
-    imagem: "/images/sion.png",
-  },
-  {
-    slug: "aprenda-jogar-mid-lane",
-    titulo: "Aprenda a jogar na Mid Lane",
-    meta: "NOTÍCIA • HÁ 10H",
-    imagem: "/images/yasuo.png",
-  },
-];
-
-export function HeroSection() {
+export function HeroSection({
+  destaque,
+  cortes,
+  giroNoticias,
+}: HeroSectionProps) {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -54,17 +23,19 @@ export function HeroSection() {
               <Link href={`/post/${corte.slug}`} className="group block">
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
                   <Image
-                    src={corte.imagem}
-                    alt={corte.titulo}
+                    src={corte.coverImage}
+                    alt={corte.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 25vw"
                     className="object-cover"
                   />
                 </div>
                 <h2 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
-                  {corte.titulo}
+                  {corte.title}
                 </h2>
-                <p className="mt-1.5 text-[11px] text-muted">{corte.meta}</p>
+                <p className="mt-1.5 text-[11px] text-muted">
+                  {formatPostMeta(corte.publishedAt, corte.readTime)}
+                </p>
               </Link>
             </article>
           ))}
@@ -76,11 +47,11 @@ export function HeroSection() {
             Destaques da semana
           </p>
 
-          <Link href="/post/yoda-bastidores-cblow" className="group block">
+          <Link href={`/post/${destaque.slug}`} className="group block">
             <div className="relative aspect-video w-full overflow-hidden bg-line-subtle">
               <Image
-                src="/images/yoda.png"
-                alt="YoDa no episódio 227 do MD3"
+                src={destaque.coverImage}
+                alt={destaque.title}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -89,16 +60,16 @@ export function HeroSection() {
             </div>
 
             <h1 className="mt-4 font-serif text-3xl leading-tight text-foreground group-hover:underline">
-              YoDa abre o jogo sobre os bastidores do CBLOW e o futuro do cenário
+              {destaque.title}
             </h1>
 
             <p className="mt-3 text-sm leading-relaxed text-secondary">
-              No episódio #227 do MD3, o streamer analisa os desafios da liga
-              independente, o engajamento dos fãs e os próximos passos do projeto.
+              {destaque.summary}
             </p>
 
             <p className="mt-3 text-[11px] text-muted">
-              Com YoDa • Episódio 227 • 30 Nov 2026 • 1h 41min
+              Por {destaque.author.name} •{" "}
+              {formatPostMeta(destaque.publishedAt, destaque.readTime)}
             </p>
           </Link>
         </article>
@@ -113,22 +84,22 @@ export function HeroSection() {
               >
                 <div className="flex flex-col justify-between">
                   <h2 className="font-serif text-sm leading-snug text-foreground group-hover:underline">
-                    {noticia.titulo}
+                    {noticia.title}
                   </h2>
                   <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
-                    {noticia.meta}
+                    {formatPostMeta(noticia.publishedAt, noticia.readTime)}
                   </p>
                 </div>
 
                 <div className="relative h-[87px] w-[129px] shrink-0 overflow-hidden bg-line-subtle">
-  <Image
-    src={noticia.imagem}
-    alt={noticia.titulo}
-    fill
-    sizes="129px"
-    className="object-cover object-center"
-  />
-</div>
+                  <Image
+                    src={noticia.coverImage}
+                    alt={noticia.title}
+                    fill
+                    sizes="180px"
+                    className="object-cover object-center"
+                  />
+                </div>
               </Link>
             </article>
           ))}

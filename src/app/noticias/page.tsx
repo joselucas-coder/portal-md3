@@ -1,148 +1,158 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
+import {
+  formatPostMeta,
+  getPublishedPosts,
+  type PostWithAuthor,
+} from "@/db/queries";
+import { NewsletterForm } from "@/components/NewsletterForm";
 
-const destaquePrincipal = {
-  slug: "keyd-rompimento-vivo-12-anos",
-  titulo: "Keyd anuncia rompimento com Vivo após 12 anos de parceria",
-  resumo:
-    "Organização passa a atuar com nova identidade visual a partir da próxima etapa do campeonato.",
-  meta: "NOTÍCIA • HÁ 3H",
-  imagem: "/images/keyd.png",
+export const dynamic = "force-dynamic";
+
+const categoryLabels: Record<string, string> = {
+  noticia: "NOTÍCIA",
+  review: "REVIEW",
+  episodio: "EPISÓDIO",
+  analise: "ANÁLISE",
 };
 
-const subDestaques = [
-  {
-    slug: "riot-ajustes-pdl-jogadores-afk",
-    titulo: "Riot detalha ajustes no sistema de PdL para jogadores AFK",
-    resumo:
-      "Mudança busca reduzir a perda de pontos em filas ranqueadas após detecção de AFK.",
-    meta: "ATUALIZAÇÃO • HÁ 8H",
-    imagem: "/images/lol-pdl.png",
-  },
-  {
-    slug: "riot-teaser-new-dawn",
-    titulo: 'Riot revela teaser da nova temporada: "New Dawn"',
-    resumo:
-      "Novo vídeo antecipa mudanças temáticas no mapa e pistas sobre o próximo capítulo do LoL.",
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-  {
-    slug: "pain-gaming-elenco-proximo-split",
-    titulo: "paiN Gaming define elenco principal para a disputa do próximo split",
-    resumo:
-      "Organização aposta na manutenção da base e anuncia reforço estrangeiro para a selva.",
-    meta: "MERCADO • HÁ 4H",
-    imagem: "/images/pain.png",
-  },
-];
+function buildMeta(post: PostWithAuthor) {
+  const label = categoryLabels[post.category] ?? post.category.toUpperCase();
+  return `${label} • ${formatPostMeta(post.publishedAt, post.readTime)}`;
+}
 
-const destaqueLateral = {
-  slug: "t1-renovacao-contrato-faker-2029",
-  titulo:
-    "T1 confirma renovação de contrato com Faker até o fim da temporada de 2029",
-  resumo:
-    "Midlaner seguirá como peça central do projeto da organização sul-coreana nos próximos anos.",
-  meta: "INTERNACIONAL • HÁ 12H",
-  imagem: "/images/faker.png",
+type NoticiasPageProps = {
+  searchParams: Promise<{
+    q?: string;
+    tag?: string;
+    categoria?: string;
+  }>;
 };
 
-const giroLateral = [
-  {
-    slug: "melhores-campeoes-subir-elo-2026",
-    titulo: "Melhores campeões para subir de elo em 2026",
-    meta: "NOTÍCIA • HÁ 7H",
-    imagem: "/images/sion.png",
-  },
-  {
-    slug: "lol-patch-26-25-notes",
-    titulo: "League of Legends Patch 26.25 Notes",
-    meta: "NOTÍCIA • HÁ 4H",
-    imagem: "/images/sona.png",
-  },
-  {
-    slug: "aprenda-jogar-mid-lane",
-    titulo: "Aprenda a jogar na Mid Lane",
-    meta: "NOTÍCIA • HÁ 10H",
-    imagem: "/images/yasuo.png",
-  },
-];
+export default async function NoticiasPage({
+  searchParams,
+}: NoticiasPageProps) {
+  const { q, tag, categoria } = await searchParams;
+  const query = q?.trim();
+  const activeTag = tag?.trim();
+  const activeCategory = categoria?.trim();
+  const hasFilter = Boolean(query || activeTag || activeCategory);
 
-const cblolNoticias = [
-  {
-    slug: "ninjakiwi-recusou-propostas-cblol",
-    titulo: "NinjaKiwi explica por que recusou todas as propostas do CBLOL",
-    meta: "Corte • EP. #226 • 19min",
-    imagem: "/images/ninjakiwi.png",
-  },
-  {
-    slug: "cariok-2026-pain-gaming",
-    titulo: "Cariok fala sobre o 2026 da PaiN Gaming",
-    meta: "Corte • EP. #225 • 9min",
-    imagem: "/images/cariok.png",
-  },
-];
+  if (hasFilter) {
+    const filteredPosts = await getPublishedPosts({
+      query,
+      tag: activeTag,
+      category: activeCategory,
+    });
 
-const internacionalNoticias = [
-  {
-    id: "int-1",
-    slug: "t1-renovacao-contrato-faker-2029",
-    titulo:
-      "T1 confirma renovação de contrato com Faker até o fim da temporada de 2029",
-    meta: "Internacional • Há 12h",
-    imagem: "/images/faker.png",
-  },
-  {
-    id: "int-2",
-    slug: "t1-renovacao-contrato-faker-2029",
-    titulo:
-      "T1 confirma renovação de contrato com Faker até o fim da temporada de 2029",
-    meta: "Internacional • Há 12h",
-    imagem: "/images/faker.png",
-  },
-  {
-    id: "int-3",
-    slug: "t1-renovacao-contrato-faker-2029",
-    titulo:
-      "T1 confirma renovação de contrato com Faker até o fim da temporada de 2029",
-    meta: "Internacional • Há 12h",
-    imagem: "/images/faker.png",
-  },
-];
+    const filterTitle = query
+      ? `Resultados para "${query}"`
+      : activeTag
+        ? `Tag: ${activeTag}`
+        : `Categoria: ${categoryLabels[activeCategory ?? ""] ?? activeCategory}`;
 
-const ultimasExtras = [
-  {
-    id: "extra-1",
-    slug: "riot-teaser-new-dawn",
-    titulo: 'Riot revela teaser da nova temporada: "New Dawn"',
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-  {
-    id: "extra-2",
-    slug: "riot-teaser-new-dawn",
-    titulo: 'Riot revela teaser da nova temporada: "New Dawn"',
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-  {
-    id: "extra-3",
-    slug: "riot-teaser-new-dawn",
-    titulo: 'Riot revela teaser da nova temporada: "New Dawn"',
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-  {
-    id: "extra-4",
-    slug: "riot-teaser-new-dawn",
-    titulo: 'Riot revela teaser da nova temporada: "New Dawn"',
-    meta: "NOTÍCIA • HÁ 2H",
-    imagem: "/images/blitz.png",
-  },
-];
+    return (
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
+        <header className="mb-10 flex flex-col items-center gap-3 text-center">
+          <h1 className="inline-block border-b border-line-strong pb-1.5 font-serif text-3xl text-foreground sm:text-4xl">
+            {filterTitle}
+          </h1>
 
-export default function NoticiasPage() {
+          <div className="flex items-center gap-4 text-xs text-muted">
+            <span>
+              {filteredPosts.length}{" "}
+              {filteredPosts.length === 1
+                ? "matéria encontrada"
+                : "matérias encontradas"}
+            </span>
+            <Link
+              href="/noticias"
+              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-brand"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Limpar filtro</span>
+            </Link>
+          </div>
+        </header>
+
+        {filteredPosts.length === 0 ? (
+          <div className="mx-auto max-w-md py-16 text-center">
+            <p className="font-serif text-xl text-foreground">
+              Nenhuma matéria encontrada
+            </p>
+            <p className="mt-2 text-sm text-secondary">
+              Tente buscar por outro termo ou volte para a página principal de
+              notícias.
+            </p>
+            <Link
+              href="/noticias"
+              className="mt-6 inline-block bg-foreground px-5 py-2.5 text-xs font-medium text-inverse transition-colors hover:bg-brand"
+            >
+              Ver todas as notícias
+            </Link>
+          </div>
+        ) : (
+          <section className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {filteredPosts.map((post) => (
+              <article key={post.slug}>
+                <Link href={`/post/${post.slug}`} className="group block">
+                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
+                    <Image
+                      src={post.coverImage}
+                      alt={post.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 400px"
+                      className="object-cover"
+                    />
+                  </figure>
+
+                  <h2 className="mt-3 font-serif text-lg leading-snug text-foreground group-hover:underline">
+                    {post.title}
+                  </h2>
+
+                  <p className="mt-2 text-xs leading-relaxed text-secondary">
+                    {post.summary}
+                  </p>
+
+                  <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
+                    {buildMeta(post)}
+                  </p>
+                </Link>
+              </article>
+            ))}
+          </section>
+        )}
+      </main>
+    );
+  }
+
+  // Modo editorial completo (sem filtros)
+  const allPosts = await getPublishedPosts();
+
+  const destaquePrincipal = allPosts[0];
+  const subDestaques = allPosts.slice(1, 4);
+  const destaqueLateral = allPosts[4];
+  const giroLateral = allPosts.slice(5, 8);
+
+  const cblolMatches = allPosts.filter((p) =>
+    p.tags.some((t) => t.toLowerCase() === "cblol")
+  );
+  const cblolNoticias = (
+    cblolMatches.length >= 2 ? cblolMatches : allPosts
+  ).slice(0, 2);
+
+  const internacionalMatches = allPosts.filter((p) =>
+    p.tags.some((t) =>
+      ["lck", "mundial", "internacional", "riot"].includes(t.toLowerCase())
+    )
+  );
+  const internacionalNoticias = (
+    internacionalMatches.length >= 3 ? internacionalMatches : allPosts
+  ).slice(0, 3);
+
+  const ultimasExtras = allPosts.slice(-4);
+
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
       {/* TÍTULO DA PÁGINA */}
@@ -153,203 +163,221 @@ export default function NoticiasPage() {
       </header>
 
       {/* DOBRA 1: Grade Principal (Esquerda 9 cols + Lateral 3 cols) */}
-      <section className="grid grid-cols-1 gap-8 pb-12 lg:grid-cols-12">
-        {/* BLOCO ESQUERDO (9 colunas) */}
-        <div className="flex flex-col gap-8 lg:col-span-9">
-          {/* Destaque Principal: Texto (1 col) + Imagem (2 cols) */}
-          <article>
-  <Link
-    href={`/post/${destaquePrincipal.slug}`}
-    className="group grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_470px]"
-  >
-    <div className="flex flex-col justify-start">
-      <h2 className="font-serif text-3xl leading-snug text-foreground group-hover:underline">
-        {destaquePrincipal.titulo}
-      </h2>
-      <p className="mt-3 text-lg leading-relaxed text-secondary">
-        {destaquePrincipal.resumo}
-      </p>
-      <p className="mt-4 text-[10px] uppercase tracking-wider text-muted">
-        {destaquePrincipal.meta}
-      </p>
-    </div>
-
-    <figure className="relative aspect-[692/652] w-full overflow-hidden bg-line-subtle">
-      <Image
-        src={destaquePrincipal.imagem}
-        alt={destaquePrincipal.titulo}
-        fill
-        priority
-        sizes="(max-width: 768px) 100vw, 400px"
-        className="object-cover"
-      />
-    </figure>
-  </Link>
-</article>
-
-          {/* 3 Cards abaixo do destaque */}
-          <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
-            {subDestaques.map((noticia) => (
-              <article key={noticia.slug}>
-                <Link href={`/post/${noticia.slug}`} className="group block">
-                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
-  <Image
-    src={noticia.imagem}
-    alt={noticia.titulo}
-    fill
-    sizes="(max-width: 768px) 100vw, 600px"
-    className="object-cover"
-  />
-</figure>
-
-                  <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
-                    {noticia.titulo}
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-relaxed text-secondary">
-                    {noticia.resumo}
+      {destaquePrincipal && (
+        <section className="grid grid-cols-1 gap-8 pb-12 lg:grid-cols-12">
+          {/* BLOCO ESQUERDO (9 colunas) */}
+          <div className="flex flex-col gap-8 lg:col-span-9">
+            {/* Destaque Principal */}
+            <article>
+              <Link
+                href={`/post/${destaquePrincipal.slug}`}
+                className="group grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_470px]"
+              >
+                <div className="flex flex-col justify-start">
+                  <h2 className="font-serif text-3xl leading-snug text-foreground group-hover:underline">
+                    {destaquePrincipal.title}
+                  </h2>
+                  <p className="mt-3 text-lg leading-relaxed text-secondary">
+                    {destaquePrincipal.summary}
                   </p>
-
-                  <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
-                    {noticia.meta}
+                  <p className="mt-4 text-[10px] uppercase tracking-wider text-muted">
+                    {buildMeta(destaquePrincipal)}
                   </p>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
+                </div>
 
-        {/* COLUNA LATERAL DIREITA (3 colunas) */}
-        <aside className="flex flex-col lg:col-span-3 lg:border-l lg:border-line-subtle lg:pl-6">
-          {/* Card superior da lateral (Faker) */}
-          <article className="border-b border-line-subtle pb-6">
-            <Link href={`/post/${destaqueLateral.slug}`} className="group block">
-              <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
-                <Image
-                  src={destaqueLateral.imagem}
-                  alt={destaqueLateral.titulo}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 300px"
-                  className="object-cover"
-                />
-              </figure>
+                <figure className="relative aspect-[692/652] w-full overflow-hidden bg-line-subtle">
+                  <Image
+                    src={destaquePrincipal.coverImage}
+                    alt={destaquePrincipal.title}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, 500px"
+                    className="object-cover"
+                  />
+                </figure>
+              </Link>
+            </article>
 
-              <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
-                {destaqueLateral.titulo}
-              </h3>
+            {/* 3 Cards abaixo do destaque */}
+            <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
+              {subDestaques.map((noticia) => (
+                <article key={noticia.slug}>
+                  <Link href={`/post/${noticia.slug}`} className="group block">
+                    <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
+                      <Image
+                        src={noticia.coverImage}
+                        alt={noticia.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 600px"
+                        className="object-cover"
+                      />
+                    </figure>
 
-              <p className="mt-2 text-xs leading-relaxed text-secondary">
-                {destaqueLateral.resumo}
-              </p>
+                    <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
+                      {noticia.title}
+                    </h3>
 
-              <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
-                {destaqueLateral.meta}
-              </p>
-            </Link>
-          </article>
-
-          {/* 3 mini-notícias abaixo */}
-          <div className="mt-6 flex flex-col divide-y divide-line-subtle">
-            {giroLateral.map((item) => (
-              <article key={item.slug} className="py-4 first:pt-0 last:pb-0">
-                <Link
-                  href={`/post/${item.slug}`}
-                  className="group flex justify-between gap-3"
-                >
-                  <div className="flex flex-col justify-between">
-                    <h4 className="font-serif text-xs leading-snug text-foreground group-hover:underline">
-                      {item.titulo}
-                    </h4>
-                    <p className="mt-2 text-[10px] uppercase tracking-wider text-muted">
-                      {item.meta}
+                    <p className="mt-2 text-xs leading-relaxed text-secondary">
+                      {noticia.summary}
                     </p>
-                  </div>
 
-                  <figure className="relative h-[68px] w-[100px] shrink-0 overflow-hidden bg-line-subtle">
+                    <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
+                      {buildMeta(noticia)}
+                    </p>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* COLUNA LATERAL DIREITA (3 colunas) */}
+          <aside className="flex flex-col lg:col-span-3 lg:border-l lg:border-line-subtle lg:pl-6">
+            {destaqueLateral && (
+              <article className="border-b border-line-subtle pb-6">
+                <Link
+                  href={`/post/${destaqueLateral.slug}`}
+                  className="group block"
+                >
+                  <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
                     <Image
-                      src={item.imagem}
-                      alt={item.titulo}
+                      src={destaqueLateral.coverImage}
+                      alt={destaqueLateral.title}
                       fill
-                      sizes="100px"
+                      sizes="(max-width: 1024px) 100vw, 350px"
                       className="object-cover"
                     />
                   </figure>
+
+                  <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
+                    {destaqueLateral.title}
+                  </h3>
+
+                  <p className="mt-2 text-xs leading-relaxed text-secondary">
+                    {destaqueLateral.summary}
+                  </p>
+
+                  <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
+                    {buildMeta(destaqueLateral)}
+                  </p>
+                </Link>
+              </article>
+            )}
+
+            {/* 3 mini-notícias abaixo */}
+            <div className="mt-6 flex flex-col divide-y divide-line-subtle">
+              {giroLateral.map((item) => (
+                <article key={item.slug} className="py-4 first:pt-0 last:pb-0">
+                  <Link
+                    href={`/post/${item.slug}`}
+                    className="group flex justify-between gap-3"
+                  >
+                    <div className="flex flex-col justify-between">
+                      <h4 className="font-serif text-xs leading-snug text-foreground group-hover:underline">
+                        {item.title}
+                      </h4>
+                      <p className="mt-2 text-[10px] uppercase tracking-wider text-muted">
+                        {buildMeta(item)}
+                      </p>
+                    </div>
+
+                    <figure className="relative h-[68px] w-[100px] shrink-0 overflow-hidden bg-line-subtle">
+                      <Image
+                        src={item.coverImage}
+                        alt={item.title}
+                        fill
+                        sizes="150px"
+                        className="object-cover"
+                      />
+                    </figure>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </aside>
+        </section>
+      )}
+
+      {/* DOBRA 2: CBLOL */}
+      {cblolNoticias.length > 0 && (
+        <section className="py-10">
+          <header className="mb-6 border-b border-line-strong pb-2">
+            <Link
+              href="/noticias?tag=cblol"
+              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-foreground transition-colors hover:text-brand"
+            >
+              <span>CBLOL</span>
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
+            </Link>
+          </header>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {cblolNoticias.map((item) => (
+              <article key={item.slug}>
+                <Link href={`/post/${item.slug}`} className="group block">
+                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
+                    <Image
+                      src={item.coverImage}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </figure>
+
+                  <h3 className="mt-3 font-serif text-xl leading-snug text-foreground group-hover:underline">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    {buildMeta(item)}
+                  </p>
                 </Link>
               </article>
             ))}
           </div>
-        </aside>
-      </section>
-
-      {/* DOBRA 2: CBLOL */}
-      <section className="py-10">
-        <header className="mb-6 border-b border-line-strong pb-2">
-          <Link
-            href="/noticias?categoria=cblol"
-            className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-foreground transition-colors hover:text-brand"
-          >
-            <span>CBLOL</span>
-            <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
-          </Link>
-        </header>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {cblolNoticias.map((item) => (
-            <article key={item.slug}>
-              <Link href={`/post/${item.slug}`} className="group block">
-                <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
-                  <Image
-                    src={item.imagem}
-                    alt={item.titulo}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                </figure>
-
-                <h3 className="mt-3 font-serif text-xl leading-snug text-foreground group-hover:underline">
-                  {item.titulo}
-                </h3>
-
-                <p className="mt-1.5 text-[11px] text-muted">{item.meta}</p>
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* DOBRA 3: Internacional */}
-      <section className="py-10">
-        <header className="mb-6 border-b border-line-strong pb-2">
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">
-            Internacional
-          </h2>
-        </header>
+      {internacionalNoticias.length > 0 && (
+        <section className="py-10">
+          <header className="mb-6 border-b border-line-strong pb-2">
+            <Link
+              href="/noticias?tag=lck"
+              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-foreground transition-colors hover:text-brand"
+            >
+              <span>Internacional</span>
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
+            </Link>
+          </header>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {internacionalNoticias.map((item) => (
-            <article key={item.id}>
-              <Link href={`/post/${item.slug}`} className="group block">
-                <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
-                  <Image
-                    src={item.imagem}
-                    alt={item.titulo}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </figure>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {internacionalNoticias.map((item) => (
+              <article key={item.slug}>
+                <Link href={`/post/${item.slug}`} className="group block">
+                  <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
+                    <Image
+                      src={item.coverImage}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </figure>
 
-                <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
-                  {item.titulo}
-                </h3>
+                  <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
+                    {item.title}
+                  </h3>
 
-                <p className="mt-1.5 text-[11px] text-muted">{item.meta}</p>
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    {buildMeta(item)}
+                  </p>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* DOBRA 4: Newsletter MD3 Semanal + Grade 2x2 */}
       <section className="mt-6 border-t border-line-subtle pt-10">
@@ -364,54 +392,32 @@ export default function NoticiasPage() {
               seu e-mail.
             </p>
 
-            <form className="mt-4">
-              <label
-                htmlFor="newsletter-email"
-                className="block text-[11px] font-medium text-secondary"
-              >
-                E-mail
-              </label>
-              <div className="mt-1.5 flex gap-2">
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  required
-                  placeholder="seunome@exemplo.com"
-                  className="w-full border border-line-medium bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted focus:border-brand focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 cursor-pointer bg-foreground px-4 py-2 text-xs font-medium text-inverse transition-colors hover:bg-brand"
-                >
-                  Assinar
-                </button>
-              </div>
-            </form>
+            <NewsletterForm />
           </aside>
 
           {/* Direita (8 colunas): Grade 2x2 de notícias curtas */}
           <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-8 lg:border-l lg:border-line-subtle lg:pl-8">
             {ultimasExtras.map((item) => (
-              <article key={item.id}>
+              <article key={item.slug}>
                 <Link
                   href={`/post/${item.slug}`}
                   className="group flex justify-between gap-3"
                 >
                   <div className="flex flex-col justify-between">
                     <h3 className="font-serif text-sm leading-snug text-foreground group-hover:underline">
-                      {item.titulo}
+                      {item.title}
                     </h3>
                     <p className="mt-2 text-[10px] uppercase tracking-wider text-muted">
-                      {item.meta}
+                      {buildMeta(item)}
                     </p>
                   </div>
 
                   <figure className="relative h-[82px] w-[124px] shrink-0 overflow-hidden bg-line-subtle">
                     <Image
-                      src={item.imagem}
-                      alt={item.titulo}
+                      src={item.coverImage}
+                      alt={item.title}
                       fill
-                      sizes="124px"
+                      sizes="180px"
                       className="object-cover"
                     />
                   </figure>

@@ -1,28 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatPostMeta, type PostWithAuthor } from "@/db/queries";
 
-const reviews = [
-  {
-    slug: "akshan-bufado-kaisa-nerfada-patch-26-24",
-    titulo: "Akshan bufado e Kai'Sa nerfada: o que muda no Patch 26.24",
-    meta: "PATCH & META • 16MIN • HÁ 1 DIA",
-    imagem: "/images/djoko-1.png",
-  },
-  {
-    slug: "erros-mais-comuns-macro-subida-de-elo",
-    titulo: "Os erros mais comuns de macro que travam sua subida de elo",
-    meta: "SOLOQ • 24MIN • HÁ 4 DIAS",
-    imagem: "/images/djoko-2.png",
-  },
-  {
-    slug: "wild-rift-futuro-lol-2",
-    titulo: "Wild Rift é o futuro do League of Legends? O que pode mudar no LoL 2",
-    meta: "OPINIÃO • 18MIN • HÁ 1 SEMANA",
-    imagem: "/images/djoko-3.png",
-  },
-];
+type ReviewsSectionProps = {
+  reviews: PostWithAuthor[];
+};
 
-export function ReviewsSection() {
+export function ReviewsSection({ reviews }: ReviewsSectionProps) {
+  if (reviews.length === 0) return null;
+
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-10">
       {/* Cabeçalho da seção */}
@@ -31,7 +17,7 @@ export function ReviewsSection() {
           Reviews do Djoko
         </h2>
         <Link
-          href="/reviews"
+          href="/noticias?categoria=review"
           className="text-xs font-medium text-foreground transition-colors hover:text-brand"
         >
           Ver todos
@@ -45,8 +31,8 @@ export function ReviewsSection() {
             <Link href={`/post/${review.slug}`} className="group block">
               <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
                 <Image
-                  src={review.imagem}
-                  alt={review.titulo}
+                  src={review.coverImage}
+                  alt={review.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover"
@@ -54,11 +40,11 @@ export function ReviewsSection() {
               </figure>
 
               <h3 className="mt-3 font-serif text-lg leading-snug text-foreground group-hover:underline">
-                {review.titulo}
+                {review.title}
               </h3>
 
               <p className="mt-2 text-[10px] uppercase tracking-wider text-muted">
-                {review.meta}
+                REVIEW • {formatPostMeta(review.publishedAt, review.readTime)}
               </p>
             </Link>
           </article>
