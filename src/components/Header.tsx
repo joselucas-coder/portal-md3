@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Menu, Search, X } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const navPrincipal = [
   { label: "Episódios", href: "/episodios" },
@@ -117,7 +118,7 @@ export function Header() {
             compact ? "py-3" : "pt-4 pb-2"
           }`}
         >
-          {/* Esquerda: Menu hambúrguer, Lupa e Links */}
+          {/* Esquerda: Menu hambúrguer, Lupa, Tema e Links */}
           <div
             className={`flex w-full items-center gap-5 border-b transition-all duration-200 ${
               compact ? "border-transparent pb-0" : "border-line-subtle pb-6"
@@ -149,6 +150,8 @@ export function Header() {
               >
                 <Search className="h-4 w-4" strokeWidth={1.5} />
               </button>
+
+              <ThemeToggle />
             </div>
 
             <nav className="hidden items-center gap-5 whitespace-nowrap text-xs font-medium text-foreground lg:flex">
@@ -272,7 +275,7 @@ export function Header() {
           {/* Fundo escuro clicável para fechar */}
           <div
             onClick={() => setMenuOpen(false)}
-            className="fixed inset-0 bg-foreground/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
           />
 
           {/* Painel lateral */}
