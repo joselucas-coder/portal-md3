@@ -59,17 +59,22 @@ export async function getRelatedPosts(currentSlug: string, limit = 3) {
   });
 }
 
-export function formatPostMeta(date: Date, readTime: number) {
-  const formatted = new Intl.DateTimeFormat("pt-BR", {
+export function formatShortDate(date: Date) {
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+
+  return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
     month: "short",
-    year: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
   })
     .format(date)
     .replaceAll(".", "")
+    .replace(/\s+de\s+/gi, " ")
     .toUpperCase();
+}
 
-  return `${formatted} · ${readTime} MIN DE LEITURA`;
+export function formatPostMeta(date: Date, readTime: number) {
+  return `${formatShortDate(date)} · ${readTime} MIN`;
 }
 
 export type PostWithAuthor = Awaited<

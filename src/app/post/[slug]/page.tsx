@@ -78,7 +78,7 @@ export default async function PostPage({ params }: PostPageProps) {
           </p>
         </header>
 
-        {/* IMAGEM PRINCIPAL (mais larga que o texto) */}
+        {/* IMAGEM PRINCIPAL */}
         <figure className="mx-auto mt-6 max-w-4xl px-6">
           <div className="relative aspect-video w-full overflow-hidden bg-line-subtle">
             <Image
@@ -100,7 +100,7 @@ export default async function PostPage({ params }: PostPageProps) {
               return (
                 <h2
                   key={index}
-                  className="pt-2 font-serif text-xl font-medium text-foreground"
+                  className="pt-3 font-serif text-2xl font-medium leading-snug text-foreground"
                 >
                   {block.replace(/^##\s+/, "")}
                 </h2>
@@ -111,7 +111,7 @@ export default async function PostPage({ params }: PostPageProps) {
               return (
                 <blockquote
                   key={index}
-                  className="my-8 border-l-2 border-brand pl-5 font-serif text-lg leading-relaxed text-foreground"
+                  className="my-8 border-l-[3px] border-brand py-1 pl-6 font-serif text-xl leading-relaxed text-foreground sm:text-[22px]"
                 >
                   {block.replace(/^>\s+/, "")}
                 </blockquote>
@@ -170,25 +170,25 @@ export default async function PostPage({ params }: PostPageProps) {
         </footer>
       </article>
 
-      {/* LEIA TAMBÉM (mesma largura da imagem principal) */}
+      {/* LEIA TAMBÉM (mesma largura total do Header: max-w-7xl) */}
       {relatedPosts.length > 0 && (
-        <section className="mx-auto mt-8 max-w-4xl px-6">
+        <section className="mx-auto mt-14 w-full max-w-7xl px-6">
           <header className="mb-6 border-b border-line-strong pb-2">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-foreground">
               Leia Também
             </h2>
           </header>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {/* Esquerda (2 colunas): grade 2x2 de cards com foto */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-2">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            {/* Esquerda (8 colunas): grade 2x2 de cards 16:9 */}
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-8">
               {leiaTambemCards.map((card) => {
                 const cardCategory =
                   categoryLabels[card.category] ?? card.category;
                 return (
                   <article key={card.slug}>
                     <Link href={`/post/${card.slug}`} className="group block">
-                      <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
+                      <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
                         <Image
                           src={card.coverImage}
                           alt={card.title}
@@ -197,11 +197,11 @@ export default async function PostPage({ params }: PostPageProps) {
                           className="object-cover"
                         />
                       </figure>
-                      <h3 className="mt-2.5 font-serif text-sm leading-snug text-foreground group-hover:underline">
+                      <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
                         {card.title}
                       </h3>
                       <p className="mt-1.5 text-[10px] uppercase tracking-wider text-muted">
-                        {cardCategory} •{" "}
+                        {cardCategory} ·{" "}
                         {formatPostMeta(card.publishedAt, card.readTime)}
                       </p>
                     </Link>
@@ -210,23 +210,23 @@ export default async function PostPage({ params }: PostPageProps) {
               })}
             </div>
 
-            {/* Direita (1 coluna): lista vertical de até 5 matérias */}
+            {/* Direita (4 colunas): lista vertical de até 5 matérias */}
             {leiaTambemLista.length > 0 && (
-              <aside className="flex flex-col divide-y divide-line-subtle md:col-span-1">
+              <aside className="flex flex-col divide-y divide-line-subtle lg:col-span-4 lg:border-l lg:border-line-subtle lg:pl-8">
                 {leiaTambemLista.map((item) => {
                   const itemCategory =
                     categoryLabels[item.category] ?? item.category;
                   return (
                     <article
                       key={item.slug}
-                      className="py-3.5 first:pt-0 last:pb-0"
+                      className="flex flex-1 flex-col justify-center py-4 first:justify-start first:pt-0 last:justify-end last:pb-0"
                     >
                       <Link href={`/post/${item.slug}`} className="group block">
                         <p className="text-[10px] uppercase tracking-wider text-muted">
-                          {itemCategory} •{" "}
+                          {itemCategory} ·{" "}
                           {formatPostMeta(item.publishedAt, item.readTime)}
                         </p>
-                        <h3 className="mt-1 font-serif text-sm leading-snug text-foreground group-hover:underline">
+                        <h3 className="mt-1 font-serif text-base leading-snug text-foreground group-hover:underline">
                           {item.title}
                         </h3>
                       </Link>

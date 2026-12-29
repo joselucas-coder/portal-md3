@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPostMeta, type PostWithAuthor } from "@/db/queries";
+import { formatShortDate, type PostWithAuthor } from "@/db/queries";
 
 type HeroSectionProps = {
   destaque: PostWithAuthor;
@@ -14,39 +14,38 @@ export function HeroSection({
   giroNoticias,
 }: HeroSectionProps) {
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-8">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+    <section className="mx-auto w-full max-w-7xl px-6 py-6">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)_minmax(0,1.05fr)] lg:gap-0">
         {/* COLUNA ESQUERDA: Cortes */}
-        <aside className="flex flex-col divide-y-2 divide-line-subtle lg:col-span-3">
+        <aside className="flex h-full flex-col divide-y divide-line-subtle lg:pr-5">
           {cortes.map((corte) => (
-            <article key={corte.slug} className="py-5 first:pt-0 last:pb-0">
+            <article
+              key={corte.slug}
+              className="flex flex-1 flex-col justify-center py-4 first:justify-start first:pt-0 last:justify-end last:pb-0"
+            >
               <Link href={`/post/${corte.slug}`} className="group block">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
+                <div className="relative aspect-video w-full overflow-hidden bg-line-subtle">
                   <Image
                     src={corte.coverImage}
                     alt={corte.title}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 25vw"
-                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 320px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
-                <h2 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
+                <h2 className="mt-2.5 line-clamp-3 font-serif text-[15px] leading-snug text-foreground group-hover:underline">
                   {corte.title}
                 </h2>
-                <p className="mt-1.5 text-[11px] text-muted">
-                  {formatPostMeta(corte.publishedAt, corte.readTime)}
+                <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  {formatShortDate(corte.publishedAt)}
                 </p>
               </Link>
             </article>
           ))}
         </aside>
 
-        {/* COLUNA CENTRAL: Destaque da Semana */}
-        <article className="lg:col-span-6 lg:border-x-2 lg:border-line-subtle lg:px-7">
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-widest text-foreground">
-            Destaques da semana
-          </p>
-
+        {/* COLUNA CENTRAL: Manchete Principal */}
+        <article className="flex flex-col lg:border-x lg:border-line-subtle lg:px-6">
           <Link href={`/post/${destaque.slug}`} className="group block">
             <div className="relative aspect-video w-full overflow-hidden bg-line-subtle">
               <Image
@@ -54,50 +53,54 @@ export function HeroSection({
                 alt={destaque.title}
                 fill
                 priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 720px"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.01]"
               />
             </div>
 
-            <h1 className="mt-4 font-serif text-3xl leading-tight text-foreground group-hover:underline">
-              {destaque.title}
-            </h1>
+            <div className="mx-auto mt-4 max-w-xl text-center">
+              <h1 className="font-serif text-2xl leading-tight text-foreground group-hover:underline sm:text-[32px]">
+                {destaque.title}
+              </h1>
 
-            <p className="mt-3 text-sm leading-relaxed text-secondary">
-              {destaque.summary}
-            </p>
+              <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-secondary">
+                {destaque.summary}
+              </p>
 
-            <p className="mt-3 text-[11px] text-muted">
-              Por {destaque.author.name} •{" "}
-              {formatPostMeta(destaque.publishedAt, destaque.readTime)}
-            </p>
+              <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-muted">
+                {destaque.author.name} · {formatShortDate(destaque.publishedAt)}
+              </p>
+            </div>
           </Link>
         </article>
 
         {/* COLUNA DIREITA: Giro Rápido */}
-        <aside className="flex flex-col divide-y-2 divide-line-subtle lg:col-span-3">
+        <aside className="flex h-full flex-col divide-y divide-line-subtle lg:pl-5">
           {giroNoticias.map((noticia) => (
-            <article key={noticia.slug} className="py-4 first:pt-0 last:pb-0">
+            <article
+              key={noticia.slug}
+              className="flex flex-1 flex-col justify-center py-3.5 first:justify-start first:pt-0 last:justify-end last:pb-0"
+            >
               <Link
                 href={`/post/${noticia.slug}`}
-                className="group flex justify-between gap-3"
+                className="group flex items-start justify-between gap-3"
               >
-                <div className="flex flex-col justify-between">
-                  <h2 className="font-serif text-sm leading-snug text-foreground group-hover:underline">
+                <div className="min-w-0 flex-1">
+                  <h2 className="line-clamp-3 font-serif text-[14px] leading-snug text-foreground group-hover:underline">
                     {noticia.title}
                   </h2>
-                  <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
-                    {formatPostMeta(noticia.publishedAt, noticia.readTime)}
+                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                    {formatShortDate(noticia.publishedAt)}
                   </p>
                 </div>
 
-                <div className="relative h-[87px] w-[129px] shrink-0 overflow-hidden bg-line-subtle">
+                <div className="relative aspect-video w-[96px] shrink-0 overflow-hidden bg-line-subtle">
                   <Image
                     src={noticia.coverImage}
                     alt={noticia.title}
                     fill
-                    sizes="180px"
-                    className="object-cover object-center"
+                    sizes="160px"
+                    className="object-cover"
                   />
                 </div>
               </Link>

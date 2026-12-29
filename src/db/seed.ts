@@ -55,9 +55,11 @@ async function seed() {
 
 Para YoDa, o principal desafio não é apenas estrutural, mas cultural. A forma como o público consome partidas mudou drasticamente nos últimos anos: o torcedor quer narrativa, proximidade com os jogadores e análises que vão além do placar de abates.
 
-"A comunidade brasileira sempre carregou o cenário nas costas. Quando a liga entende isso e dá espaço pra criar histórias reais dentro e fora do servidor, o engajamento responde na hora", destacou durante a conversa.
+## O impacto das ligas independentes no ecossistema
 
 Outro ponto levantado foi a formação de novos talentos na base. Com menos espaço para erro em calendários curtos, organizações acabam apostando em nomes já consolidados — o que torna ainda mais importante manter ligas de desenvolvimento fortes e visíveis.
+
+> "A comunidade brasileira sempre carregou o cenário nas costas. Quando a liga entende isso e dá espaço pra criar histórias reais dentro e fora do servidor, o engajamento responde na hora."
 
 Nos próximos meses, a expectativa fica por conta de como as equipes vão adaptar suas comissões técnicas e rotinas de treino para reduzir a distância de macro game em relação às regiões major.`,
       coverImage: "/images/yoda.png",
@@ -230,11 +232,16 @@ A resposta certa quase nunca está no campeão isolado, mas no conjunto selva + 
     },
   ];
 
-  await db
-    .insert(posts)
-    .values(initialPosts)
-    .onConflictDoNothing({ target: posts.slug });
-
+  for (const post of initialPosts) {
+    await db
+      .insert(posts)
+      .values(post)
+      .onConflictDoUpdate({
+        target: posts.slug,
+        set: { content: post.content },
+      });
+  } 
+  
   console.log(`Seed concluído! ${initialPosts.length} posts garantidos no banco.`);
 }
 

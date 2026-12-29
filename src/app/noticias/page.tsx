@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
 import {
-  formatPostMeta,
+  formatShortDate,
   getPublishedPosts,
   type PostWithAuthor,
 } from "@/db/queries";
@@ -19,7 +19,7 @@ const categoryLabels: Record<string, string> = {
 
 function buildMeta(post: PostWithAuthor) {
   const label = categoryLabels[post.category] ?? post.category.toUpperCase();
-  return `${label} • ${formatPostMeta(post.publishedAt, post.readTime)}`;
+  return `${label} · ${formatShortDate(post.publishedAt)}`;
 }
 
 type NoticiasPageProps = {
@@ -95,25 +95,30 @@ export default async function NoticiasPage({
         ) : (
           <section className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {filteredPosts.map((post) => (
-              <article key={post.slug}>
-                <Link href={`/post/${post.slug}`} className="group block">
-                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
-                    <Image
-                      src={post.coverImage}
-                      alt={post.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 400px"
-                      className="object-cover"
-                    />
-                  </figure>
+              <article key={post.slug} className="h-full">
+                <Link
+                  href={`/post/${post.slug}`}
+                  className="group flex h-full flex-col justify-between"
+                >
+                  <div>
+                    <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
+                      <Image
+                        src={post.coverImage}
+                        alt={post.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 450px"
+                        className="object-cover"
+                      />
+                    </figure>
 
-                  <h2 className="mt-3 font-serif text-lg leading-snug text-foreground group-hover:underline">
-                    {post.title}
-                  </h2>
+                    <h2 className="mt-3 font-serif text-lg leading-snug text-foreground group-hover:underline">
+                      {post.title}
+                    </h2>
 
-                  <p className="mt-2 text-xs leading-relaxed text-secondary">
-                    {post.summary}
-                  </p>
+                    <p className="mt-2 text-xs leading-relaxed text-secondary">
+                      {post.summary}
+                    </p>
+                  </div>
 
                   <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
                     {buildMeta(post)}
@@ -157,8 +162,8 @@ export default async function NoticiasPage({
     <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
       {/* TÍTULO DA PÁGINA */}
       <header className="mb-10 text-center">
-        <h1 className="inline-block border-b border-line-strong pb-1.5 font-serif text-3xl text-foreground sm:text-4xl">
-          Notícias
+        <h1 className="inline-block border-b-2 border-line-strong pb-1.5 font-sans text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        Notícias
         </h1>
       </header>
 
@@ -166,18 +171,18 @@ export default async function NoticiasPage({
       {destaquePrincipal && (
         <section className="grid grid-cols-1 gap-8 pb-12 lg:grid-cols-12">
           {/* BLOCO ESQUERDO (9 colunas) */}
-          <div className="flex flex-col gap-8 lg:col-span-9">
-            {/* Destaque Principal */}
+          <div className="flex h-full flex-col justify-between gap-8 lg:col-span-9">
+            {/* Destaque Principal: Texto (5 cols) + Imagem 16:9 (7 cols) */}
             <article>
               <Link
                 href={`/post/${destaquePrincipal.slug}`}
-                className="group grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_470px]"
+                className="group grid grid-cols-1 items-start gap-8 md:grid-cols-12"
               >
-                <div className="flex flex-col justify-start">
+                <div className="flex flex-col justify-start md:col-span-5">
                   <h2 className="font-serif text-3xl leading-snug text-foreground group-hover:underline">
                     {destaquePrincipal.title}
                   </h2>
-                  <p className="mt-3 text-lg leading-relaxed text-secondary">
+                  <p className="mt-3 text-base leading-relaxed text-secondary">
                     {destaquePrincipal.summary}
                   </p>
                   <p className="mt-4 text-[10px] uppercase tracking-wider text-muted">
@@ -185,41 +190,46 @@ export default async function NoticiasPage({
                   </p>
                 </div>
 
-                <figure className="relative aspect-[692/652] w-full overflow-hidden bg-line-subtle">
+                <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle md:col-span-7">
                   <Image
                     src={destaquePrincipal.coverImage}
                     alt={destaquePrincipal.title}
                     fill
                     priority
-                    sizes="(max-width: 768px) 100vw, 500px"
+                    sizes="(max-width: 768px) 100vw, 640px"
                     className="object-cover"
                   />
                 </figure>
               </Link>
             </article>
 
-            {/* 3 Cards abaixo do destaque */}
+            {/* 3 Cards abaixo do destaque (bases travadas na mesma linha) */}
             <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
               {subDestaques.map((noticia) => (
-                <article key={noticia.slug}>
-                  <Link href={`/post/${noticia.slug}`} className="group block">
-                    <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
-                      <Image
-                        src={noticia.coverImage}
-                        alt={noticia.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 600px"
-                        className="object-cover"
-                      />
-                    </figure>
+                <article key={noticia.slug} className="h-full">
+                  <Link
+                    href={`/post/${noticia.slug}`}
+                    className="group flex h-full flex-col justify-between"
+                  >
+                    <div>
+                      <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
+                        <Image
+                          src={noticia.coverImage}
+                          alt={noticia.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 400px"
+                          className="object-cover"
+                        />
+                      </figure>
 
-                    <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
-                      {noticia.title}
-                    </h3>
+                      <h3 className="mt-3 font-serif text-base leading-snug text-foreground group-hover:underline">
+                        {noticia.title}
+                      </h3>
 
-                    <p className="mt-2 text-xs leading-relaxed text-secondary">
-                      {noticia.summary}
-                    </p>
+                      <p className="mt-2 text-xs leading-relaxed text-secondary">
+                        {noticia.summary}
+                      </p>
+                    </div>
 
                     <p className="mt-3 text-[10px] uppercase tracking-wider text-muted">
                       {buildMeta(noticia)}
@@ -230,20 +240,20 @@ export default async function NoticiasPage({
             </div>
           </div>
 
-          {/* COLUNA LATERAL DIREITA (3 colunas) */}
-          <aside className="flex flex-col lg:col-span-3 lg:border-l lg:border-line-subtle lg:pl-6">
+          {/* COLUNA LATERAL DIREITA (3 colunas — alinhada do topo à base) */}
+          <aside className="flex h-full flex-col lg:col-span-3 lg:border-l lg:border-line-subtle lg:pl-6">
             {destaqueLateral && (
               <article className="border-b border-line-subtle pb-6">
                 <Link
                   href={`/post/${destaqueLateral.slug}`}
                   className="group block"
                 >
-                  <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
+                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
                     <Image
                       src={destaqueLateral.coverImage}
                       alt={destaqueLateral.title}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 350px"
+                      sizes="(max-width: 1024px) 100vw, 380px"
                       className="object-cover"
                     />
                   </figure>
@@ -263,13 +273,16 @@ export default async function NoticiasPage({
               </article>
             )}
 
-            {/* 3 mini-notícias abaixo */}
-            <div className="mt-6 flex flex-col divide-y divide-line-subtle">
+            {/* 3 mini-notícias abaixo (última encosta na linha de base) */}
+            <div className="mt-6 flex flex-1 flex-col divide-y divide-line-subtle">
               {giroLateral.map((item) => (
-                <article key={item.slug} className="py-4 first:pt-0 last:pb-0">
+                <article
+                  key={item.slug}
+                  className="flex flex-1 flex-col justify-center py-4 first:justify-start first:pt-0 last:justify-end last:pb-0"
+                >
                   <Link
                     href={`/post/${item.slug}`}
-                    className="group flex justify-between gap-3"
+                    className="group flex items-start justify-between gap-3"
                   >
                     <div className="flex flex-col justify-between">
                       <h4 className="font-serif text-xs leading-snug text-foreground group-hover:underline">
@@ -280,12 +293,12 @@ export default async function NoticiasPage({
                       </p>
                     </div>
 
-                    <figure className="relative h-[68px] w-[100px] shrink-0 overflow-hidden bg-line-subtle">
+                    <figure className="relative aspect-video w-[104px] shrink-0 overflow-hidden bg-line-subtle">
                       <Image
                         src={item.coverImage}
                         alt={item.title}
                         fill
-                        sizes="150px"
+                        sizes="180px"
                         className="object-cover"
                       />
                     </figure>
@@ -319,7 +332,7 @@ export default async function NoticiasPage({
                       src={item.coverImage}
                       alt={item.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes="(max-width: 768px) 100vw, 640px"
                       className="object-cover"
                     />
                   </figure>
@@ -328,7 +341,7 @@ export default async function NoticiasPage({
                     {item.title}
                   </h3>
 
-                  <p className="mt-1.5 text-[11px] text-muted">
+                  <p className="mt-1.5 text-[10px] uppercase tracking-wider text-muted">
                     {buildMeta(item)}
                   </p>
                 </Link>
@@ -355,12 +368,12 @@ export default async function NoticiasPage({
             {internacionalNoticias.map((item) => (
               <article key={item.slug}>
                 <Link href={`/post/${item.slug}`} className="group block">
-                  <figure className="relative aspect-[4/3] w-full overflow-hidden bg-line-subtle">
+                  <figure className="relative aspect-video w-full overflow-hidden bg-line-subtle">
                     <Image
                       src={item.coverImage}
                       alt={item.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, 420px"
                       className="object-cover"
                     />
                   </figure>
@@ -369,7 +382,7 @@ export default async function NoticiasPage({
                     {item.title}
                   </h3>
 
-                  <p className="mt-1.5 text-[11px] text-muted">
+                  <p className="mt-1.5 text-[10px] uppercase tracking-wider text-muted">
                     {buildMeta(item)}
                   </p>
                 </Link>
@@ -381,9 +394,9 @@ export default async function NoticiasPage({
 
       {/* DOBRA 4: Newsletter MD3 Semanal + Grade 2x2 */}
       <section className="mt-6 border-t border-line-subtle pt-10">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Esquerda (4 colunas): MD3 SEMANAL */}
-          <aside className="flex flex-col justify-center lg:col-span-4">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Esquerda (4 colunas): MD3 SEMANAL com borda em L invertido */}
+          <aside className="flex flex-col justify-center border-b-2 border-line-medium pb-8 lg:col-span-4 lg:border-r-2 lg:pr-8">
             <p className="text-xs font-semibold uppercase tracking-widest text-foreground">
               MD3 Semanal
             </p>
@@ -396,12 +409,12 @@ export default async function NoticiasPage({
           </aside>
 
           {/* Direita (8 colunas): Grade 2x2 de notícias curtas */}
-          <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-8 lg:border-l lg:border-line-subtle lg:pl-8">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-8">
             {ultimasExtras.map((item) => (
               <article key={item.slug}>
                 <Link
                   href={`/post/${item.slug}`}
-                  className="group flex justify-between gap-3"
+                  className="group flex items-start justify-between gap-3"
                 >
                   <div className="flex flex-col justify-between">
                     <h3 className="font-serif text-sm leading-snug text-foreground group-hover:underline">
@@ -412,12 +425,12 @@ export default async function NoticiasPage({
                     </p>
                   </div>
 
-                  <figure className="relative h-[82px] w-[124px] shrink-0 overflow-hidden bg-line-subtle">
+                  <figure className="relative aspect-video w-[124px] shrink-0 overflow-hidden bg-line-subtle">
                     <Image
                       src={item.coverImage}
                       alt={item.title}
                       fill
-                      sizes="180px"
+                      sizes="200px"
                       className="object-cover"
                     />
                   </figure>
